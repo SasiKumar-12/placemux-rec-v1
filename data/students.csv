@@ -1,0 +1,11 @@
+student_id,name,skills
+S001,Ananya Rao,"python, machine learning, sql, pandas"
+S002,Rohit Sharma,"java, spring boot, sql, rest api"
+S003,Priya Nair,"react, javascript, html, css, node"
+S004,Karan Mehta,"python, django, postgresql, docker"
+S005,Sneha Iyer,"data analysis, excel, sql, tableau"
+S006,Aditya Kumar,"c++, dsa, competitive programming, python"
+S007,Fatima Sheikh,"machine learning, deep learning, python, tensorflow"
+S008,Vikram Singh,"aws, devops, docker, kubernetes, ci/cd"
+S009,Meera Pillai,"react, redux, typescript, javascript"
+S010,Arjun Desai,"sql, python, data engineering, spark"

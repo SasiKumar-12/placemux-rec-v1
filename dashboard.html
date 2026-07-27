@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PlaceMux — Recommendation Console</title>
+<style>
+  :root{
+    --ink:#14171C;
+    --surface:#1C2128;
+    --surface-raised:#232933;
+    --line:#2C333D;
+    --amber:#E8A33D;
+    --amber-dim:#5A4A2C;
+    --text:#E6E8EB;
+    --muted:#8B93A1;
+    --match:#4FA97C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+  }
+  header{
+    padding:28px 32px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--amber);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  h1{
+    margin:0;
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .sub{color:var(--muted);font-size:14px;margin-top:6px;}
+
+  .layout{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:0;
+    min-height:calc(100vh - 110px);
+  }
+  .roster{
+    border-right:1px solid var(--line);
+    padding:20px 0;
+  }
+  .roster-label{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--muted);
+    text-transform:uppercase;
+    padding:0 20px 12px;
+  }
+  .student-row{
+    padding:12px 20px;
+    cursor:pointer;
+    border-left:2px solid transparent;
+    transition:background 0.12s, border-color 0.12s;
+  }
+  .student-row:hover{background:var(--surface);}
+  .student-row.active{
+    background:var(--surface-raised);
+    border-left-color:var(--amber);
+  }
+  .student-row .name{font-size:14px;font-weight:600;}
+  .student-row .id{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  .main{padding:28px 36px;}
+  .student-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:20px 24px;
+    margin-bottom:24px;
+  }
+  .student-card .id-tag{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:12px;
+    color:var(--amber);
+  }
+  .student-card h2{margin:4px 0 10px;font-size:20px;}
+  .skill-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:3px;
+    background:var(--surface-raised);
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-family:'Consolas','Courier New',monospace;
+  }
+  .chip.matched{
+    background:rgba(232,163,61,0.14);
+    border-color:var(--amber-dim);
+    color:var(--amber);
+  }
+
+  .section-label{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin:0 0 14px;
+  }
+
+  .rec-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:18px 22px;
+    margin-bottom:14px;
+    display:grid;
+    grid-template-columns:1fr 140px;
+    gap:16px;
+    align-items:center;
+  }
+  .rec-main .rank{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:11px;
+    color:var(--amber);
+    margin-bottom:2px;
+  }
+  .rec-main .role{font-size:16px;font-weight:700;}
+  .rec-main .company{color:var(--muted);font-size:13px;margin-bottom:10px;}
+
+  .score-block{text-align:right;}
+  .score-num{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:22px;
+    font-weight:700;
+    color:var(--match);
+  }
+  .score-label{font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;}
+  .bar-track{
+    height:5px;
+    background:var(--surface-raised);
+    border-radius:3px;
+    margin-top:8px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:var(--match);
+    border-radius:3px;
+  }
+
+  .empty{color:var(--muted);font-size:14px;padding:40px 0;text-align:center;}
+  .loading{color:var(--muted);font-size:13px;font-family:'Consolas','Courier New',monospace;}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">PlaceMux · Recommendation v1</p>
+  <h1>Recommendation Console</h1>
+  <p class="sub">Select a student on the left to see ranked job matches and why they scored that way.</p>
+</header>
+
+<div class="layout">
+  <div class="roster">
+    <p class="roster-label">Students</p>
+    <div id="roster-list" class="loading">Loading roster…</div>
+  </div>
+
+  <div class="main" id="main-panel">
+    <div class="empty">Pick a student from the roster to run the matcher.</div>
+  </div>
+</div>
+
+<script>
+  const API = ""; // same-origin, served by Flask
+
+  let students = [];
+  let activeId = null;
+
+  function parseSkills(str){
+    return str.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  }
+
+  async function loadRoster(){
+    const res = await fetch(API + "/students");
+    students = await res.json();
+    const list = document.getElementById("roster-list");
+    list.innerHTML = "";
+    students.forEach(s => {
+      const row = document.createElement("div");
+      row.className = "student-row";
+      row.dataset.id = s.student_id;
+      row.innerHTML = `<div class="name">${s.name}</div><div class="id">${s.student_id}</div>`;
+      row.onclick = () => selectStudent(s.student_id);
+      list.appendChild(row);
+    });
+  }
+
+  async function selectStudent(id){
+    activeId = id;
+    document.querySelectorAll(".student-row").forEach(r => {
+      r.classList.toggle("active", r.dataset.id === id);
+    });
+
+    const main = document.getElementById("main-panel");
+    main.innerHTML = `<p class="loading">Running matcher for ${id}…</p>`;
+
+    const res = await fetch(API + "/recommend/" + id + "?top_n=5");
+    const data = await res.json();
+    if (data.error){
+      main.innerHTML = `<div class="empty">${data.error}</div>`;
+      return;
+    }
+
+    const studentSkills = parseSkills(data.student_skills);
+
+    let html = `
+      <div class="student-card">
+        <div class="id-tag">${data.student_id}</div>
+        <h2>${data.student_name}</h2>
+        <div class="skill-row">
+          ${studentSkills.map(sk => `<span class="chip matched">${sk}</span>`).join("")}
+        </div>
+      </div>
+      <p class="section-label">Top Matches</p>
+    `;
+
+    data.recommendations.forEach((rec, i) => {
+      html += `
+        <div class="rec-card">
+          <div class="rec-main">
+            <div class="rank">MATCH ${i + 1}</div>
+            <div class="role">${rec.role}</div>
+            <div class="company">${rec.company} · ${rec.job_id}</div>
+          </div>
+          <div class="score-block">
+            <div class="score-num">${(rec.match_score * 100).toFixed(0)}%</div>
+            <div class="score-label">skill match</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(rec.match_score * 100).toFixed(0)}%"></div></div>
+          </div>
+        </div>
+      `;
+    });
+
+    main.innerHTML = html;
+  }
+
+  loadRoster();
+</script>
+
+</body>
+</html>

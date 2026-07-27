@@ -1,0 +1,11 @@
+job_id,company,role,required_skills
+J001,DataNova,Data Analyst,"sql, excel, data analysis, tableau"
+J002,CodeForge,Backend Developer,"java, spring boot, sql, rest api"
+J003,PixelWorks,Frontend Developer,"react, javascript, html, css"
+J004,BrightAI,ML Engineer,"python, machine learning, tensorflow, deep learning"
+J005,CloudNine,DevOps Engineer,"aws, docker, kubernetes, ci/cd, devops"
+J006,ByteStream,Data Engineer,"python, sql, spark, data engineering"
+J007,AlgoEdge,Software Engineer,"c++, dsa, python, competitive programming"
+J008,StackSmith,Full Stack Developer,"react, node, javascript, typescript"
+J009,QuantEdge,Data Scientist,"python, machine learning, pandas, sql"
+J010,ServerSide,Django Developer,"python, django, postgresql, docker"
